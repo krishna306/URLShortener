@@ -1,4 +1,4 @@
-# Render Blueprint for URL Shortner Z (free plan).
+# Render Blueprint for URL Shortner (free plan).
 # Render reads this file from the repo root: Dashboard -> New -> Blueprint.
 #
 # Values marked "sync: false" are secrets or URLs that Render asks you to paste
@@ -8,7 +8,7 @@
 services:
   # Public entry point: short-link redirects and the /api/* routes.
   - type: web
-    name: urlz-gateway
+    name: urlshortner-gateway
     runtime: docker
     plan: free
     dockerfilePath: ./url-services/api-gateway/Dockerfile
@@ -17,20 +17,20 @@ services:
     buildFilter:
       paths: ["url-services/api-gateway/**"]
     envVars:
-      - key: URL_SERVICE_URL        # e.g. https://urlz-url-service.onrender.com
+      - key: URL_SERVICE_URL        # e.g. https://urlshortner-url-service.onrender.com
         sync: false
-      - key: ANALYTICS_SERVICE_URL  # e.g. https://urlz-analytics.onrender.com
+      - key: ANALYTICS_SERVICE_URL  # e.g. https://urlshortner-analytics.onrender.com
         sync: false
       - key: REDIS_URL              # Upstash TCP URL, starts with rediss://
         sync: false
       - key: INTERNAL_TOKEN         # copied from url-service's generated value
         fromService:
           type: web
-          name: urlz-url-service
+          name: urlshortner-url-service
           envVarKey: INTERNAL_TOKEN
 
   - type: web
-    name: urlz-url-service
+    name: urlshortner-url-service
     runtime: docker
     plan: free
     dockerfilePath: ./url-services/url-service/Dockerfile
@@ -49,7 +49,7 @@ services:
         value: "60000"
 
   - type: web
-    name: urlz-analytics
+    name: urlshortner-analytics
     runtime: docker
     plan: free
     dockerfilePath: ./url-services/analytics-service/Dockerfile
@@ -67,7 +67,7 @@ services:
 
   # Static React build. Free static sites never sleep.
   - type: web
-    name: urlz-frontend
+    name: urlshortner-frontend
     runtime: static
     buildCommand: cd frontend && npm ci && npm run build
     staticPublishPath: ./frontend/dist
@@ -80,7 +80,7 @@ services:
         source: /*
         destination: /index.html
     envVars:
-      - key: VITE_API_BASE_URL      # the gateway URL, e.g. https://urlz-gateway.onrender.com
+      - key: VITE_API_BASE_URL      # the gateway URL, e.g. https://urlshortner-gateway.onrender.com
         sync: false
       - key: NODE_VERSION           # Vite 8 needs Node 20.19+ or 22.12+
         value: "22"
